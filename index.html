@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BJJ gym log</title>
+<meta name="theme-color" content="#111317">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one phone column; black-belt header with red bar, exercise blocks, sticky save */
+:root{--mat:#eef1f4;--card:#ffffff;--ink:#14202e;--soft:#566476;--line:#d3dae3;--gi:#1f4e8c;--on-gi:#ffffff;--bar:#c0342b;--belt:#111317;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mat:#0f141b;--card:#182130;--ink:#e8edf4;--soft:#9aa8ba;--line:#2c394b;--gi:#6ea2e4;--on-gi:#0b121b;--bar:#e0564c;--belt:#05070a;color-scheme:dark}}
+:root[data-theme="dark"]{--mat:#0f141b;--card:#182130;--ink:#e8edf4;--soft:#9aa8ba;--line:#2c394b;--gi:#6ea2e4;--on-gi:#0b121b;--bar:#e0564c;--belt:#05070a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mat);color:var(--ink);font:16px/1.4 var(--body)}
+main{max-width:520px;margin:0 auto;padding:12px 16px 110px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--belt);color:#fff;padding:18px 16px 16px}
+.head{max-width:488px;margin:0 auto;display:flex;justify-content:space-between;align-items:stretch;gap:12px}
+h1{font:700 34px/1 var(--display);margin:0;text-transform:uppercase}
+header p{margin:4px 0 0;color:#c3ccd8}
+.tape{width:54px;background:var(--bar);display:flex;align-items:center;justify-content:center;font:700 28px var(--display)}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 12px}
+nav button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 4px;font:600 19px var(--display)}
+nav button[aria-pressed="true"]{background:var(--gi);border-color:var(--gi);color:var(--on-gi)}
+</style>
+<header><div class="head"><div><h1>BJJ gym log</h1><p id="sub">Warm up for 8 minutes first</p></div><div class="tape" id="count" title="Session number">1</div></div></header>
+<main>
+<nav>
+<button type="button" id="tab-d1" data-day="d1" aria-pressed="true">Day 1</button>
+<button type="button" id="tab-d2" data-day="d2" aria-pressed="false">Day 2</button>
+<button type="button" id="tab-we" data-day="we" aria-pressed="false">Weekend</button>
+</nav>
+<style>
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+input{background:var(--mat);border:1px solid var(--line);border-radius:6px;padding:10px 4px;width:100%;min-width:0;text-align:center}
+.row input{background:var(--card);width:170px}
+.note{background:var(--card);border-left:5px solid var(--bar);padding:10px 12px;margin:0 0 12px}
+.ex{background:var(--card);border-radius:8px;padding:14px;margin-bottom:10px}
+.ex h2{font:700 23px/1.1 var(--display);margin:0}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--soft);margin:2px 0 8px}
+.meta b{color:var(--ink);white-space:nowrap}
+.last{font-size:15px;color:var(--soft);margin:0 0 8px}
+.up{color:var(--gi);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px}
+label{font-size:13px;color:var(--soft);text-align:center;min-width:0}
+label input{font:600 22px var(--display);color:var(--ink);margin-top:2px}
+.tick{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)}
+.tick input{width:26px;height:26px;margin:0;accent-color:var(--gi)}
+</style>
+<div class="row"><label for="date">Session date</label><input type="date" id="date"></div>
+<div id="easy" class="note" hidden>Easy week: do half the sets.</div>
+<div id="list"></div>
+<style>
+#save{width:100%;background:var(--gi);color:var(--on-gi);border:0;border-radius:8px;padding:14px;font:700 22px var(--display)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--mat);border-top:1px solid var(--line);padding:10px 16px}
+.bar div{max-width:488px;margin:0 auto}
+#status{font-size:14px;text-align:center;margin:0 0 6px;min-height:20px;color:var(--soft)}
+h3{font:700 22px var(--display);margin:24px 0 8px}
+.past{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.past button{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+</style>
+<h3>Saved sessions</h3>
+<div id="history"></div>
+<h3>Backup</h3>
+<p>Your log lives only on this device. Back it up every few weeks.</p>
+<div class="past"><button type="button" id="backup">Download backup</button><label for="restore">Restore from file <input type="file" id="restore" accept=".json,application/json"></label></div>
+<div class="bar"><div><p id="status" role="status"></p><button type="button" id="save">Save session</button></div></div>
+</main>
+<script>
+// [id, name, target, sets, fields, topReps]; fields: w=weight+reps, r=reps only, c=carry, n=number, t=tick
+const PLAN={
+d1:[["jump","Box jumps","3 x 3",3,"t"],["squat","Squat","3 x 5",3,"w",5],["bench","Neutral-grip dumbbell bench","3 x 6–10",3,"w",10],["chin","Neutral-grip chin-ups","3 x 5–10",3,"w",10],["rdl","Romanian deadlift","2 x 8",2,"w",8],["pallof","Pallof press","2 x 10 a side",2,"w",10],["neck","Neck work, light and slow","2 x 15 each way",2,"t"]],
+d2:[["throw","Med ball rotational throw","3 x 5 a side",3,"t"],["trap","Trap bar deadlift","3 x 5",3,"w",5],["press","Neutral-grip dumbbell shoulder press","3 x 6–10",3,"w",10],["row","Chest-supported row","3 x 8–12",3,"w",12],["split","Bulgarian split squat","2 x 8 a leg",2,"w",8],["carry","Farmer's carry","3 x 30 m",3,"c"],["rower","Rower, 3 min hard, 1 min easy","3–4 rounds",0,"n","Rounds done"]],
+we:[["cardio","Easy cardio, pace you can talk at","30–45 min",0,"n","Minutes"]]};
+const $=id=>document.getElementById(id);
+const KEY="bjjlog-drafts";
+let day="d1",sessions={},drafts={},loaded=true,armed="";
+try{drafts=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(drafts))}catch(e){}};
+const SKEY="bjjlog-sessions";
+let broken=false;
+try{sessions=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){broken=true}
+const persist=next=>{if(broken)throw new Error("unreadable");localStorage.setItem(SKEY,JSON.stringify(next));sessions=next};
+const now=new Date();
+$("date").value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+day=now.getDay()===5?"d2":(now.getDay()===0||now.getDay()===6)?"we":"d1";
+const sid=()=>day+"_"+$("date").value;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const nice=d=>{const x=new Date(d+"T12:00");return isNaN(x)?d:x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})};
+const values=()=>drafts[sid()]||(sessions[sid()]&&sessions[sid()].v)||{};
+function previous(ex){return Object.values(sessions).filter(s=>s.day===day&&s.date<$("date").value&&Object.keys(s.v||{}).some(k=>k.startsWith(ex+"."))).sort((a,b)=>b.date.localeCompare(a.date))[0]}
+function summary(x,s){const v=s.v,id=x[0];
+ if(x[4]==="t")return v[id+".done"]?"done":"";
+ if(x[4]==="n")return v[id+".n"]||"";
+ const reps=[...Array(x[3])].map((_,i)=>v[id+".r"+i]).filter(Boolean).join(", ");
+ return [v[id+".kg"]?v[id+".kg"]+" kg":"",reps?(x[4]==="c"?reps+" m":reps+" reps"):""].filter(Boolean).join(" × ")}
+function field(id,label,val,mode){const l=el("label",null,label),i=el("input");i.id=id;i.inputMode=mode;i.autocomplete="off";i.maxLength=6;i.value=val||"";l.append(i);return l}
+function draw(){
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.day===day));
+ const n=Object.values(sessions).filter(s=>s.day===day&&s.date<$("date").value).length+1;
+ $("count").textContent=n;$("easy").hidden=day==="we"||n%6!==0;
+ $("sub").textContent=day==="we"?"Keep this one easy":"Warm up for 8 minutes first";
+ const v=values();$("list").replaceChildren(...PLAN[day].map(x=>{
+  const [id,name,target,sets,type,top]=x,box=el("section","ex"),meta=el("div","meta");
+  box.append(el("h2",null,name));meta.append(el("span",null,"Target"),el("b",null,target));box.append(meta);
+  const p=previous(id);
+  if(p&&summary(x,p)){const line=el("p","last","Last time ("+nice(p.date)+"): "+summary(x,p));
+   if(type==="w"&&[...Array(sets)].every((_,i)=>parseInt(p.v[id+".r"+i])>=top))line.append(el("span","up"," Go up this time."));box.append(line)}
+  if(type==="t"){const l=el("label","tick"),i=el("input");i.type="checkbox";i.id=id+".done";i.checked=!!v[id+".done"];l.append(i,"Done");box.append(l);return box}
+  const f=el("div","fields");
+  if(type==="n")f.append(field(id+".n",top,v[id+".n"],"numeric"));
+  else{f.append(field(id+".kg","kg",v[id+".kg"],"decimal"));for(let s=0;s<sets;s++)f.append(field(id+".r"+s,type==="c"?"Set "+(s+1)+" m":"Set "+(s+1),v[id+".r"+s],"numeric"))}
+  box.append(f);return box}));
+ if(day!=="we"){const box=el("section","ex");box.append(el("h2",null,"Wrist soreness"),el("p","last","0 is none, 10 is the worst. See a physio if it climbs or lingers."));const f=el("div","fields");f.append(field("wrist.n","0–10",v["wrist.n"],"numeric"));box.append(f);$("list").append(box)}
+ history()}
+function history(){
+ const h=$("history"),all=Object.entries(sessions).sort((a,b)=>b[1].date.localeCompare(a[1].date));
+ if(!all.length){h.textContent="Nothing saved yet. Your first session will show here.";return}
+ h.replaceChildren(...all.slice(0,40).map(([id,s])=>{const r=el("div","past"),open=el("button",null,nice(s.date)+" · "+({d1:"Day 1",d2:"Day 2",we:"Weekend"}[s.day]||"")),del=el("button",null,armed===id?"Tap again to delete":"Delete");
+  open.type=del.type="button";open.onclick=()=>{if(!PLAN[s.day])return;day=s.day;$("date").value=s.date;draw();scrollTo(0,0)};
+  del.onclick=async()=>{if(armed!==id){armed=id;history();return}armed="";try{const next={...sessions};delete next[id];persist(next);delete drafts[id];store()}catch(e){$("status").textContent="Couldn't delete. Try again."}draw()};
+  r.append(open,del);return r}))}
+$("list").addEventListener("input",()=>{const v={};$("list").querySelectorAll("input").forEach(i=>{const x=i.type==="checkbox"?i.checked:i.value.trim();if(x)v[i.id]=x});drafts[sid()]=v;store();$("status").textContent="Not saved yet"});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{day=b.dataset.day;$("status").textContent="";draw()});
+$("date").onchange=()=>{if(!$("date").value)return;draw()};
+$("save").onclick=async()=>{
+ const id=sid(),v=values();
+ if(!$("date").value){$("status").textContent="Pick a date first.";return}
+ if(!Object.keys(v).length){$("status").textContent="Type something in before saving.";return}
+ const s={day,date:$("date").value,v};
+ try{persist({...sessions,[id]:s});delete drafts[id];store();draw();$("status").textContent="Saved"}
+ catch(e){$("status").textContent="Couldn't save. What you typed is kept here, so try again."}};
+draw();
+$("backup").onclick=()=>{
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(sessions)],{type:"application/json"}));
+ a.download="bjj-log-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("restore").onchange=async()=>{const f=$("restore").files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text()),good={};
+  for(const [k,s] of Object.entries(data))if(s&&PLAN[s.day]&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&s.v&&k===s.day+"_"+s.date)good[k]=s;
+  if(!Object.keys(good).length)throw new Error("empty");
+  broken=false;persist({...sessions,...good});draw();$("status").textContent="Restored "+Object.keys(good).length+" sessions"}
+ catch(e){$("status").textContent="That file isn't a log backup."}
+ $("restore").value=""};
+if(broken)$("status").textContent="Saved log can't be read. Restore a backup.";
+navigator.storage?.persist?.();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
